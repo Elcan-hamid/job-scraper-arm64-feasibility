@@ -1,4 +1,4 @@
-# Private native Windows feasibility
+# Public synthetic native Windows feasibility
 
 Experimental synthetic probe only. No Job Scraper application source, production
 trust, accounts, tokens, signing keys, licensing configuration or release tools.
@@ -13,11 +13,16 @@ ARM64 uses official snapshot 1739898 (159.0.8154.0); x64 uses Playwright 1.65.2
 Chromium revision 1255 (159.0.8154.6). Patch mismatch on ARM64 is a compatibility
 experiment. Passing does not approve browser redistribution or production use.
 
-Private package artifacts retained 3 days; diagnostics 7 days. Size/SHA-256 and
-source/frozen results are in result.json. No installer, signing or publication.
+Only synthetic diagnostic artifacts are uploaded, retained for 7 days. Package
+ZIP size/SHA-256 and source/frozen results are in result.json. Browser binaries
+are built and measured on the runner but are not uploaded publicly while their
+production redistribution review remains pending. No installer or release signing.
 
 Run only after approval using the reviewed full source/workflow commit:
 
     gh workflow run feasibility.yml --repo Elcan-hamid/job-scraper-arm64-feasibility --ref main -f reviewed_source_commit=<reviewed-sha>
 
-Neither repository creation nor workflow dispatch has occurred during preparation.
+The feasibility repository contains only these synthetic files and independent
+Git history. The production application repository, secrets and workflows are
+not transferred or referenced. The previous private run was cancelled before
+changing this repository to public. Public execution requires the reviewed SHA.
