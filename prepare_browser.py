@@ -4,6 +4,9 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
+# -I intentionally excludes cwd/PYTHONPATH; trust only this checked-out script directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feasibility import ARM64, X64, browser, verify_tree
 
 cli = argparse.ArgumentParser()

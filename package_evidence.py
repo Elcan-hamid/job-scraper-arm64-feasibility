@@ -3,6 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import zipfile
+import sys
+# -I intentionally excludes cwd/PYTHONPATH; trust only this checked-out script directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feasibility import verify_tree, ARM64, X64
 
 cli=argparse.ArgumentParser()

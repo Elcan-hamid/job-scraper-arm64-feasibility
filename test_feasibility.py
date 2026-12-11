@@ -67,6 +67,14 @@ class TestFeasibility(unittest.TestCase):
         self.assertNotIn('packaging/build.ps1', script)
         self.assertNotIn('sign_release', script)
 
+    def test_isolated_helper_entry_points_can_import_sibling(self):
+        import subprocess
+        for name in ('prepare_browser.py', 'package_evidence.py'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                result = subprocess.run([sys.executable, '-I', str(Path(__file__).with_name(name).resolve()), '--help'], cwd=temp, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('usage:', result.stdout)
+
     def test_archive_hash_checked_before_extraction(self):
         import hashlib, json
         with tempfile.TemporaryDirectory() as temp:
