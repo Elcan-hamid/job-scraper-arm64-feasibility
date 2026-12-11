@@ -9,6 +9,16 @@ import uuid
 from feasibility import native_windows
 
 
+def sqlite_round_trip(path):
+    from contextlib import closing
+    import sqlite3
+    # SQLite's transaction context does not close the connection on Windows.
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('CREATE TABLE fixture (value TEXT)')
+        db.execute('INSERT INTO fixture VALUES (?)', ('synthetic',))
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument('--architecture', choices=['arm64','x64'], required=True)
@@ -31,10 +41,7 @@ def main():
     key.public_key().verify(key.sign(b'synthetic'), b'synthetic')
     with tempfile.TemporaryDirectory(prefix='jobscraper-arm64-fixture-') as temp:
         folder = Path(temp)
-        with sqlite3.connect(folder / 'fixture.sqlite') as db:
-            db.execute('CREATE TABLE fixture (value TEXT)')
-            db.execute('INSERT INTO fixture VALUES (?)', ('synthetic',))
-            assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        sqlite_round_trip(folder / 'fixture.sqlite')
         pd.DataFrame([{'email': 'synthetic@example.invalid'}]).to_excel(folder / 'fixture.xlsx', index=False)
         assert pd.read_excel(folder / 'fixture.xlsx').iloc[0]['email'] == 'synthetic@example.invalid'
         document = Document(); document.add_paragraph('synthetic'); document.save(folder / 'fixture.docx')

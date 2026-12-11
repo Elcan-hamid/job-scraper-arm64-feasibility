@@ -75,6 +75,16 @@ class TestFeasibility(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn('usage:', result.stdout)
 
+    def test_sqlite_fixture_releases_file_before_cleanup(self):
+        import runtime_probe
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'fixture.sqlite'
+            runtime_probe.sqlite_round_trip(path)
+            renamed = path.with_name('renamed.sqlite')
+            path.rename(renamed)
+            renamed.unlink()
+            self.assertFalse(renamed.exists())
+
     def test_archive_hash_checked_before_extraction(self):
         import hashlib, json
         with tempfile.TemporaryDirectory() as temp:
