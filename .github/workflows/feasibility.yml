@@ -1,0 +1,67 @@
+name: Native Windows feasibility
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_source_commit:
+        description: Reviewed full source/workflow commit SHA
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  feasibility:
+    name: Native ${{ matrix.architecture }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: arm64
+            runner: windows-11-arm
+          - architecture: x64
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Require private repository and reviewed revision
+        shell: pwsh
+        env:
+          PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+          REVIEWED_SHA: ${{ inputs.reviewed_source_commit }}
+        run: |
+          if ($env:PRIVATE_REPOSITORY -ne 'true') { throw 'Private repository required' }
+          if ($env:REVIEWED_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:REVIEWED_SHA -cne $env:GITHUB_SHA) { throw 'Dispatch the exact reviewed source/workflow commit' }
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.reviewed_source_commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+          architecture: ${{ matrix.architecture }}
+      - name: Native build and source/frozen runtime checks
+        shell: pwsh
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          New-Item -ItemType Directory -Force output/logs | Out-Null
+          & ./Build-Feasibility.ps1 -Python (Get-Command python).Source -Architecture $env:TARGET_ARCHITECTURE *>&1 | Tee-Object output/logs/feasibility.log
+      - name: Retain private diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: feasibility-evidence-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/logs/
+            output/native-*/result.json
+            output/native-*/*runtime.json
+            output/native-*/build/**/warn-*.txt
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain private standalone probe
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: feasibility-package-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/native-*/native-feasibility-*.zip
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error

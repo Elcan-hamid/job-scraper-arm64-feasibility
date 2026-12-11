@@ -1,0 +1,13 @@
+{
+  "purpose": "feasibility-only; not approved for production redistribution",
+  "version": "159.0.8154.0",
+  "playwright_version": "1.65.2",
+  "playwright_browser_version": "159.0.8154.6",
+  "snapshot_revision": "1739898",
+  "source_commit": "457d254341028f20263d6c56676ad95dfa60c536",
+  "url": "https://storage.googleapis.com/chromium-browser-snapshots/Win_Arm64/1739898/chrome-win.zip?generation=1794278861042711",
+  "size": 350062751,
+  "sha256": "608becc63836dadfb3367c6df465ff8c4fe42d7d6b42a957abc70356577ccefa",
+  "generation": "1794278861042711",
+  "executable": "chrome-win/chrome.exe"
+}
